@@ -236,7 +236,11 @@ divergence(u, setup) = divergence!(scalarfield(setup), u, setup)
 
 ChainRulesCore.rrule(::typeof(divergence), u, setup) = (
     divergence(u, setup),
-    φ -> (NoTangent(), divergence_adjoint!(vectorfield(setup), φ, setup), NoTangent()),
+    φ -> (
+        NoTangent(),
+        divergence_adjoint!(vectorfield(setup), unthunk(φ), setup),
+        NoTangent(),
+    ),
 )
 
 "Compute divergence of velocity field (in-place version)."
@@ -269,7 +273,7 @@ ChainRulesCore.rrule(::typeof(pressuregradient), p, setup) = (
     pressuregradient(p, setup),
     φ -> (
         NoTangent(),
-        pressuregradient_adjoint!(scalarfield(setup), φ, setup),
+        pressuregradient_adjoint!(scalarfield(setup), unthunk(φ), setup),
         NoTangent(),
     ),
 )
@@ -364,7 +368,7 @@ convection(u, setup) = convection!(zero(u), u, setup)
 
 ChainRulesCore.rrule(::typeof(convection), u, setup) = (
     convection(u, setup),
-    φ -> (NoTangent(), convection_adjoint!(zero(u), φ, u, setup), NoTangent()),
+    φ -> (NoTangent(), convection_adjoint!(zero(u), unthunk(φ), u, setup), NoTangent()),
 )
 
 @inline function interpolate_reverse(setup, u, i, j, I)
